@@ -1,66 +1,111 @@
-## Foundry
+#  UUPS Upgradeable Proxy Pattern (Foundry)
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+This project demonstrates a **UUPS (Universal Upgradeable Proxy Standard)** smart contract system using **Foundry** and **OpenZeppelin Upgradeable Contracts**.
 
-Foundry consists of:
+It includes deployment scripts, upgrade logic, and proxy-based architecture for safe contract upgrades without losing state.
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+---
 
-## Documentation
+## 📌 Project Overview
 
-https://book.getfoundry.sh/
+This system uses:
 
-## Usage
+- ERC1967 Proxy
+- UUPS Upgradeable Pattern
+- OpenZeppelin Upgradeable Contracts
+- Foundry for development & testing
 
-### Build
+The main idea is to upgrade smart contract logic without changing the proxy address, while preserving storage data.
 
-```shell
-$ forge build
-```
+---
 
-### Test
+## 📂 Project Structure
 
-```shell
-$ forge test
-```
+src/
+BoxV1.sol → Initial implementation
+BoxV2.sol → Upgraded implementation
 
-### Format
+script/
+deployBox.s.sol → Deployment script
+UpgradeBox.s.sol → Upgrade script
 
-```shell
-$ forge fmt
-```
+test/
+DeployAndUpgrade.s.sol → Tests for upgrade flow
 
-### Gas Snapshots
+---
 
-```shell
-$ forge snapshot
-```
+## ⚙️ How It Works
 
-### Anvil
+1. Deploy BoxV1 implementation  
+2. Deploy ERC1967 Proxy  
+3. Proxy points to BoxV1  
+4. Upgrade to BoxV2 using upgradeToAndCall  
+5. Proxy now executes BoxV2 logic while keeping same state  
+---
+## 🔐 Environment Variables (.env Required)
 
-```shell
-$ anvil
-```
+This project requires a `.env` file to store sensitive configuration like RPC URLs and private keys.
 
-### Deploy
+Create a `.env` file in the root directory:
 
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
+SEPOLIA_RPC_URL=your_sepolia_rpc_url
+PRIVATE_KEY=your_wallet_private_key
+ETHERSCAN_API_KEY=your_etherscan_api_key (optional)
 
-### Cast
+---
+## 🚀 Deployment (Sepolia Example)
 
-```shell
-$ cast <subcommand>
-```
+### Step 1: Build
+forge build
 
-### Help
+### Step 2: Deploy
+bash makeDeploy.sh
 
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+---
+
+## 🔄 Upgrade Flow
+
+Upgrade is handled using UUPS:
+
+function _authorizeUpgrade(address newImplementation) internal override {}
+
+Only authorized users (usually owner) can upgrade the contract.
+
+---
+
+## 🧪 Testing
+
+forge test
+
+---
+
+## 📊 Key Features
+
+- Upgradeable smart contracts without changing proxy address  
+- Secure upgrade mechanism using OpenZeppelin UUPS  
+- Separation of logic (implementation) and storage (proxy)  
+- Real-world upgrade pattern used in DeFi protocols  
+
+---
+
+## ⚠️ Important Notes
+
+- Never store logic in proxy contract  
+- Always protect _authorizeUpgrade  
+- Proxy holds storage, implementation holds logic  
+- Changing implementation does not reset state  
+
+---
+
+## 🛠️ Tech Stack
+
+- Solidity ^0.8.x  
+- Foundry  
+- OpenZeppelin Contracts  
+- ERC1967 Proxy Pattern  
+
+---
+
+## 📜 License
+
+MIT
